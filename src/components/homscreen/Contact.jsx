@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 
 const formatDate = (year, month, day) => {
   const mm = String(month + 1).padStart(2, "0");
@@ -7,21 +8,14 @@ const formatDate = (year, month, day) => {
 };
 
 const monthNames = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
 ];
-
 const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const fieldMotion = {
+  hidden: { opacity: 0, y: 12 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.38, ease: [0.22, 1, 0.36, 1] } },
+};
 
 export default function Contact() {
   const [name, setName] = useState("");
@@ -52,217 +46,205 @@ export default function Contact() {
     setIsCalendarOpen(false);
   };
 
-  const prevMonth = () => {
-    if (calendarMonth === 0) {
-      setCalendarMonth(11);
-      setCalendarYear((year) => year - 1);
-    } else {
-      setCalendarMonth((month) => month - 1);
-    }
-  };
-
-  const nextMonth = () => {
-    if (calendarMonth === 11) {
-      setCalendarMonth(0);
-      setCalendarYear((year) => year + 1);
-    } else {
-      setCalendarMonth((month) => month + 1);
-    }
+  const changeMonth = (direction) => {
+    const next = new Date(calendarYear, calendarMonth + direction, 1);
+    setCalendarMonth(next.getMonth());
+    setCalendarYear(next.getFullYear());
   };
 
   const handleSubmit = (event) => {
     event.preventDefault();
     const subject = `Contact request from ${name || "visitor"}`;
-    const body = `Name: ${name}\nEmail: ${email}\nDate: ${date}\n\nMessage:\n${message}`;
+    const body = `Name: ${name}\nEmail: ${email}\nPreferred date: ${date}\n\nMessage:\n${message}`;
     window.location.href = `mailto:raunak.gaggar@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 
   return (
-    <section className="px-4 py-10 sm:px-6 sm:py-12">
-      <div className="mx-auto grid min-h-full max-w-[1370px] gap-8 lg:grid-cols-2 lg:items-stretch">
-        <div className="flex h-full flex-col rounded-[32px] border border-violet-700/40 bg-slate-950 p-8 shadow-[0_40px_120px_-60px_rgba(139,92,246,0.85)] backdrop-blur-xl">
-          <div className="-mt-12 flex justify-center">
-            <div className="rounded-full bg-violet-600 px-6 py-2 text-sm font-semibold uppercase tracking-[0.24em] text-white shadow-lg shadow-violet-800/40">
-              Contact
-            </div>
+    <section className="contact-shell">
+      <motion.header
+        className="contact-intro"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <div>
+          <p className="section-kicker"><span></span> Get in touch</p>
+          <h1>Let&apos;s start a <em>conversation.</em></h1>
+        </div>
+        <p className="contact-intro-copy">
+          Share a few details about what you need. We&apos;ll be in touch to discuss the next steps.
+        </p>
+      </motion.header>
+
+      <div className="contact-grid">
+        <motion.section
+          className="contact-card contact-form-card"
+          initial={{ opacity: 0, x: -22 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.6, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <div className="contact-card-heading">
+            <span className="contact-card-index">01 <i></i> INQUIRY</span>
+            <h2>How can we help?</h2>
+            <p>Send us a note and choose a preferred date to connect.</p>
           </div>
 
-          <div className="mt-10 flex h-full flex-col justify-center">
-            <form
-              onSubmit={handleSubmit}
-              className="flex flex-col gap-6 text-slate-200"
-            >
-              <div className="space-y-2">
-                <label
-                  htmlFor="name"
-                  className="block text-sm font-semibold text-slate-100"
-                >
-                  Full name
-                </label>
+          <motion.form
+            onSubmit={handleSubmit}
+            className="contact-form"
+            initial="hidden"
+            animate="visible"
+            variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.075, delayChildren: 0.18 } } }}
+          >
+            <div className="contact-form-row">
+              <motion.div className="contact-field" variants={fieldMotion}>
+                <label htmlFor="name">Full name</label>
                 <input
                   id="name"
                   type="text"
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(event) => setName(event.target.value)}
                   required
-                  placeholder="Enter your full name"
-                  className="w-full rounded-3xl border border-violet-600/50 bg-slate-950/80 px-4 py-3 text-slate-100 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
+                  autoComplete="name"
+                  placeholder="Your name"
                 />
-              </div>
-
-              <div className="space-y-2">
-                <label
-                  htmlFor="email"
-                  className="block text-sm font-semibold text-slate-100"
-                >
-                  Email address
-                </label>
+              </motion.div>
+              <motion.div className="contact-field" variants={fieldMotion}>
+                <label htmlFor="email">Email address</label>
                 <input
                   id="email"
                   type="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(event) => setEmail(event.target.value)}
                   required
-                  placeholder="Enter your email address"
-                  className="w-full rounded-3xl border border-violet-600/50 bg-slate-950/80 px-4 py-3 text-slate-100 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
+                  autoComplete="email"
+                  placeholder="you@example.com"
                 />
-              </div>
+              </motion.div>
+            </div>
 
-              <div className="space-y-2">
-                <label
-                  htmlFor="message"
-                  className="block text-sm font-semibold text-slate-100"
-                >
-                  Message
-                </label>
-                <textarea
-                  id="message"
-                  rows={6}
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  required
-                  placeholder="Write your message here"
-                  className="w-full rounded-3xl border border-violet-600/50 bg-slate-950/80 px-4 py-4 text-slate-100 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
-                />
-              </div>
+            <motion.div className="contact-field contact-message-field" variants={fieldMotion}>
+              <label htmlFor="message">How can we help?</label>
+              <textarea
+                id="message"
+                rows={5}
+                value={message}
+                onChange={(event) => setMessage(event.target.value)}
+                required
+                placeholder="Tell us a little about your matter"
+              />
+            </motion.div>
 
-              <div className="space-y-2 relative" ref={pickerRef}>
-                <label
-                  htmlFor="date"
-                  className="block text-sm font-semibold text-slate-100"
-                >
-                  Select date
-                </label>
-                <button
-                  type="button"
-                  onClick={() => setIsCalendarOpen((open) => !open)}
-                  className="w-full rounded-3xl border border-violet-600/50 bg-slate-950/80 px-4 py-3 text-left text-slate-100 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
-                >
-                  {date || "Click to select a date"}
-                </button>
+            <motion.div className="contact-field contact-date-field" variants={fieldMotion} ref={pickerRef}>
+              <label htmlFor="date">Preferred date</label>
+              <button
+                id="date"
+                type="button"
+                className={`contact-date-trigger${date ? " has-date" : ""}`}
+                onClick={() => setIsCalendarOpen((open) => !open)}
+                aria-expanded={isCalendarOpen}
+                aria-haspopup="dialog"
+              >
+                <span>{date || "Choose a date"}</span>
+                <span className="contact-calendar-icon" aria-hidden="true">▦</span>
+              </button>
 
+              <AnimatePresence>
                 {isCalendarOpen && (
-                  <div className="absolute left-0 top-full mt-3 w-full rounded-3xl border border-white/10 bg-slate-900 p-4 text-slate-100 shadow-2xl shadow-slate-950/40">
-                    <div className="mb-3 flex items-center justify-between text-sm text-slate-200">
-                      <button
-                        type="button"
-                        onClick={prevMonth}
-                        className="rounded-full p-2 hover:bg-slate-800"
-                      >
-                        &lt;
-                      </button>
-                      <div className="font-semibold">
-                        {monthNames[calendarMonth]} {calendarYear}
-                      </div>
-                      <button
-                        type="button"
-                        onClick={nextMonth}
-                        className="rounded-full p-2 hover:bg-slate-800"
-                      >
-                        &gt;
-                      </button>
+                  <motion.div
+                    className="contact-calendar"
+                    role="dialog"
+                    aria-label="Choose a preferred date"
+                    initial={{ opacity: 0, y: 10, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 8, scale: 0.98 }}
+                    transition={{ duration: 0.18, ease: "easeOut" }}
+                  >
+                    <div className="contact-calendar-heading">
+                      <button type="button" onClick={() => changeMonth(-1)} aria-label="Previous month">←</button>
+                      <strong>{monthNames[calendarMonth]} {calendarYear}</strong>
+                      <button type="button" onClick={() => changeMonth(1)} aria-label="Next month">→</button>
                     </div>
-                    <div className="grid grid-cols-7 gap-1 text-center text-xs text-slate-400">
-                      {dayNames.map((day) => (
-                        <div key={day} className="py-2">
-                          {day}
-                        </div>
+                    <div className="contact-calendar-grid contact-calendar-weekdays">
+                      {dayNames.map((day) => <span key={day}>{day}</span>)}
+                    </div>
+                    <div className="contact-calendar-grid">
+                      {Array.from({ length: firstDayOfMonth }).map((_, index) => (
+                        <span className="contact-calendar-empty" key={`blank-${index}`} />
                       ))}
-                    </div>
-                    <div className="mt-2 grid grid-cols-7 gap-1 text-center text-sm">
-                      {Array.from({ length: firstDayOfMonth }).map(
-                        (_, index) => (
-                          <div key={`blank-${index}`} className="py-2" />
-                        ),
-                      )}
                       {Array.from({ length: daysInMonth }).map((_, index) => {
                         const day = index + 1;
+                        const selected = date === formatDate(calendarYear, calendarMonth, day);
                         return (
                           <button
                             key={day}
                             type="button"
+                            className={selected ? "is-selected" : ""}
                             onClick={() => handleSelectDate(day)}
-                            className="rounded-full px-2 py-2 transition hover:bg-violet-600 hover:text-white"
+                            aria-pressed={selected}
                           >
                             {day}
                           </button>
                         );
                       })}
                     </div>
-                  </div>
+                  </motion.div>
                 )}
-              </div>
+              </AnimatePresence>
+            </motion.div>
 
-              <button
-                type="submit"
-                className="mt-4 inline-flex w-full max-w-[200px] items-center justify-center rounded-full bg-violet-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-400/40"
-              >
-                Send message
-              </button>
-            </form>
+            <motion.button
+              type="submit"
+              className="contact-submit"
+              variants={fieldMotion}
+              whileHover={{ y: -3 }}
+              whileTap={{ scale: 0.98 }}
+            >
+              <span>Send message</span>
+              <span className="contact-submit-arrow" aria-hidden="true">↗</span>
+            </motion.button>
+          </motion.form>
+        </motion.section>
+
+        <motion.aside
+          className="contact-card contact-location-card"
+          initial={{ opacity: 0, x: 22 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <div className="contact-card-heading">
+            <span className="contact-card-index">02 <i></i> VISIT</span>
+            <h2>Our office</h2>
+            <p>Find us in the heart of Nagpur.</p>
           </div>
-        </div>
-
-        <div className="flex h-full flex-col rounded-[32px] border border-violet-700/40 bg-slate-950 p-5 shadow-[0_40px_120px_-60px_rgba(139,92,246,0.85)] backdrop-blur-xl sm:p-6 lg:p-8">
-          <div className="-mt-12 flex justify-center">
-            <div className="rounded-full bg-violet-600 px-6 py-2 text-sm font-semibold uppercase tracking-[0.24em] text-white shadow-lg shadow-violet-800/40">
-              Our Location
+          <div className="contact-address">
+            <div>
+              <strong>Anurag Bavaria &amp; Co.</strong>
+              <p>Mangalam Shradha, Residency Road<br />Nagpur, Maharashtra, India</p>
             </div>
+            <a
+              href="https://www.google.com/maps?q=21.142015380535764,79.09871447525974&z=17"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open in Google Maps <span aria-hidden="true">↗</span>
+            </a>
           </div>
-
-          <div className="mt-4 flex h-full flex-col rounded-[28px] border border-violet-700/40  shadow-xl shadow-slate-950/20">
-            <div className="mb-4 rounded-3xl bg-slate-950/70 p-4 text-center text-sm font-semibold text-slate-100">
-              Our Location
-            </div>
-
-            <div className="mb-4 rounded-3xl bg-slate-900/80 p-4 text-sm text-slate-200">
-              <p className="font-semibold text-white">
-                Anurag Bavaria &amp; Co.
-              </p>
-              <p>Mangalam Shradha, Residency Road</p>
-              <p>Nagpur, Maharashtra, India</p>
-              <a
-                href="https://www.google.com/maps?q=21.142015380535764,79.09871447525974&z=17"
-                target="_blank"
-                rel="noreferrer"
-                className="mt-2 inline-block text-cyan-300 hover:underline"
-              >
-                Open in Google Maps
-              </a>
-            </div>
-
-            <div className="h-[45vh] flex-1 overflow-hidden rounded-3xl border border-white/10 md:h-[58vh]">
-              <iframe
-                title="Google Maps location"
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3721.2608400714826!2d79.09871447525974!3d21.142015380535764!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bd4c0b71dbda8e7%3A0xde1b210d26fa5f21!2sMangalam%20Shradha!5e0!3m2!1sen!2sin!4v1782658265010!5m2!1sen!2sus"
-                className="h-full w-full border-0"
-                allowFullScreen=""
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              />
-            </div>
-          </div>
-        </div>
+          <motion.div
+            className="contact-map"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.42 }}
+          >
+            <iframe
+              title="Google Maps location"
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3721.2608400714826!2d79.09871447525974!3d21.142015380535764!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bd4c0b71dbda8e7%3A0xde1b210d26fa5f21!2sMangalam%20Shradha!5e0!3m2!1sen!2sin!4v1782658265010!5m2!1sen!2sus"
+              allowFullScreen=""
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </motion.div>
+        </motion.aside>
       </div>
     </section>
   );

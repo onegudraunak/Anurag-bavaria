@@ -1,61 +1,34 @@
-import corporate_advisory from "../../assets/corporate_commercial_advisory.jpg";
+import { motion } from "framer-motion";
+import { FaArrowRight } from "react-icons/fa";
+import corporateAdvisory from "../../assets/corporate_commercial_advisory.jpg";
 import funding from "../../assets/funding_advisory.jpg";
-import intecual from "../../assets/intectual.jpg";
-import data_privacy from "../../assets/dataprivacy.jpg";
+import intellectual from "../../assets/intectual.jpg";
+import dataPrivacy from "../../assets/dataprivacy.jpg";
 import media from "../../assets/media.jpg";
-import despute from "../../assets/dispute.jpg";
-export default function Practice() {
-  const cards = [
-    {
-      title: "Corporate and Commercial Advisory",
-      img: corporate_advisory,
-    },
-    {
-      title: "Funding and Transactions Advisory",
-      img: funding,
-    },
-    {
-      title: "Intellecual Property and Brand Protection",
-      img: intecual,
-    },
-    {
-      title: "Data Privacy and Regularory Compliance",
-      img: data_privacy,
-    },
-    {
-      title: "Entertainment, Media and Technology",
-      img: media,
-    },
-    {
-      title: "Despute Resolution",
-      img: despute,
-    },
-  ];
+import dispute from "../../assets/dispute.jpg";
 
+const cards = [
+  { title: "Corporate and Commercial Advisory", img: corporateAdvisory },
+  { title: "Funding and Transactions Advisory", img: funding },
+  { title: "Intellecual Property and Brand Protection", img: intellectual },
+  { title: "Data Privacy and Regularory Compliance", img: dataPrivacy },
+  { title: "Entertainment, Media and Technology", img: media },
+  { title: "Despute Resolution", img: dispute },
+];
+
+export default function Practice() {
   return (
-    <section className="px-6 py-12">
-      <div className="mx-auto max-w-6xl">
-        <h2 className="mb-6 text-center text-2xl font-semibold">
-          Our Practice Areas
-        </h2>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3">
-          {cards.slice(0, 6).map((c) => (
-            <article
-              key={c.title}
-              className="rounded-xl border border-white/10 bg-slate-900 p-4 text-center"
-            >
-              <img
-                src={c.img}
-                alt={c.title}
-                className="mx-auto mb-4 h-32 w-full rounded-md object-cover"
-              />
-              <h3 className="mb-2 text-lg font-semibold text-white">
-                {c.title}
-              </h3>
-            </article>
-          ))}
-        </div>
+    <section className="content-section practice-section">
+      <div className="section-heading"><h2>Our Practice Areas</h2><span className="heading-ornament" aria-hidden="true"></span></div>
+      <div className="practice-grid">
+        {cards.map((card, index) => (
+          <motion.article key={card.title} className="practice-card" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.18 }} transition={{ duration: 0.45, delay: index * 0.06, ease: [0.22, 1, 0.36, 1] }} whileHover={{ y: -7 }}>
+            <div className="card-image-wrap"><img src={card.img} alt={card.title} /><span className="card-index">{String(index + 1).padStart(2, "0")}</span></div>
+            <div className="card-title-row"><h3>{card.title}</h3><span className="card-arrow"><FaArrowRight /></span></div>
+          </motion.article>
+        ))}
       </div>
     </section>
   );
 }
+
